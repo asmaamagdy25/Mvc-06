@@ -1,5 +1,6 @@
 using GymManagement.Entities;
 using GymManagement.Repositories.Interfaces;
+using GymManagement.ViewModels;
 using Microsoft.AspNetCore.Mvc;
 
 namespace GymManagement.Controllers
@@ -38,19 +39,31 @@ namespace GymManagement.Controllers
 
                 return RedirectToAction(nameof(Index));
             }
-            return View(plan);
+
+            var planViewModel = new EditPlanViewModel
+            {
+                PlanName = plan.Name,
+                Description = plan.Description,
+                DurationDays = plan.DurationDays,
+                Price = plan.Price
+            };
+            return View(planViewModel);
         }
         [HttpPost]
-        public async Task<IActionResult> Edit(Plan plan, CancellationToken ct = default)
+        public async Task<IActionResult> Edit(int id, EditPlanViewModel plan, CancellationToken ct = default)
         {
-            var planFromDb = await _planRepository.GetByIdAsync(plan.Id, ct);
+
+            if (!ModelState.IsValid) return View(plan);
+
+            var planFromDb = await _planRepository.GetByIdAsync(id, ct);
 
             if (planFromDb is null || !planFromDb.IsActive)
             {
 
                 return RedirectToAction(nameof(Index));
             }
-            var flag = await _membershipRepository.AnyAsync(M => M.PlanId == plan.Id && M.EndDate > DateTime.Now, ct);
+            var flag = await _membershipRepository.AnyAsync(M => M.PlanId == id && M.EndDate > DateTime.Now, ct);
+
             if (flag)
             {
 
