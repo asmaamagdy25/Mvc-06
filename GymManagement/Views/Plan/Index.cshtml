@@ -1,0 +1,33 @@
+@model IEnumerable<Plan>
+@{ ViewData["Title"] = "Plans"; }
+
+<div class="page-head">
+    <div><h1 class="page-title">Plans</h1></div>
+</div>
+
+<div class="grid-cards">
+    @foreach (var plan in Model)
+    {
+        <div class="card-r plan-card @(plan.IsActive ? "" : "inactive")">
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:10px">
+                <h2 class="plan-name">@plan.Name</h2>
+                @if (plan.IsActive)
+                {
+                    <span class="badge-r badge-ok">Active</span>
+                }
+                else
+                {
+                    <span class="badge-r badge-mute">Inactive</span>
+                }
+            </div>
+            <div class="plan-price">@plan.Price.ToString("N0")<small>EGP</small></div>
+            <div class="plan-meta"><i class="bi bi-calendar"></i> @plan.DurationDays days</div>             <p class="plan-desc">@plan.Description</p>
+            <div class="card-foot">
+                @if (plan.IsActive)
+                {
+                    <a class="btn-r btn-outline" asp-action="Edit" asp-route-id="@plan.Id">Edit</a>
+                                    }
+            </div>
+        </div>
+    }
+</div>
