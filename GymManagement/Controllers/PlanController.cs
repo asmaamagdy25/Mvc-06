@@ -51,5 +51,19 @@ namespace GymManagement.Controllers
             ModelState.AddModelError(string.Empty, "Failed To Edit Plan !");
             return View(updatedPlan);
         }
+
+        [ValidateAntiForgeryToken]
+        [HttpPost]
+        public async Task<IActionResult> ToggleStatus(int id, CancellationToken ct = default)
+        {
+            var result = await _planService.ToggleActivatonAsync(id, ct);
+
+            if (result)
+                TempData["SuccessMessage"] = "Plan Status Changed Successfully";
+            else
+                TempData["ErrorMessage"] = "Failed To Change Plan Status";
+
+            return RedirectToAction("Index");
+        }
     }
 }

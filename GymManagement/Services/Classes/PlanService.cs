@@ -64,5 +64,23 @@ namespace GymManagement.Services.Classes
             var result = await _planRepository.UpdateAsync(ct);
             return result > 0;
         }
+
+        public async Task<bool> ToggleActivatonAsync(int id, CancellationToken ct = default)
+        {
+            var plan = await _planRepository.GetPlanByIdAsync(id, ct);
+            if (plan is null) return false;
+
+            if (plan.IsActive)
+            {
+                var hasCurrentMemberships = await _membershipRepository.AnyAsync(m => m.PlanId == id && m.EndDate > DateTime.Now, ct);
+                if (hasCurrentMemberships) return false;
+            }
+
+            plan.IsActive = !plan.IsActive;
+            plan.UpdatedAt = DateTime.Now;
+
+            var result = await _planRepository.UpdateAsync(ct);
+            return result > 0;
+        }
     }
 }
