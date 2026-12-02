@@ -2,7 +2,7 @@ using System.ComponentModel.DataAnnotations;
 
 namespace GymManagement.ViewModels
 {
-    public class EditPlanViewModel
+    public class UpdatePlanViewModel
     {
         [Display(Name = "Name")]
         public string PlanName { get; set; } = default!;

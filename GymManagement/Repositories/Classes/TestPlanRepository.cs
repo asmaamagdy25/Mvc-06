@@ -12,7 +12,7 @@ namespace GymManagement.Repositories.Classes
         };
 
         public Task<IEnumerable<Plan>> GetAllAsync(CancellationToken ct = default) => Task.FromResult<IEnumerable<Plan>>(_plans);
-        public Task<Plan?> GetByIdAsync(int id, CancellationToken ct = default) => Task.FromResult(_plans.FirstOrDefault(p => p.Id == id));
+        public Task<Plan?> GetPlanByIdAsync(int id, CancellationToken ct = default) => Task.FromResult(_plans.FirstOrDefault(p => p.Id == id));
         public Task<int> UpdateAsync(CancellationToken ct = default) => Task.FromResult(1);
     }
 }
