@@ -39,5 +39,23 @@ namespace GymManagement.Controllers
         {
             return View();
         }
+
+        [ValidateAntiForgeryToken]
+        [HttpPost]
+        public async Task<IActionResult> Create(CreateMemberViewModel createMember, CancellationToken ct = default)
+        {
+            if (!ModelState.IsValid) return View(createMember);
+
+            var result = await _memberService.CreateMemberAsync(createMember, ct);
+
+            if (!result)
+            {
+                ModelState.AddModelError(string.Empty, "Email Or Phone already exists");
+                return View(createMember);
+            }
+
+            TempData["SuccessMessage"] = "Member Created Successfully";
+            return RedirectToAction("Index");
+        }
     }
 }

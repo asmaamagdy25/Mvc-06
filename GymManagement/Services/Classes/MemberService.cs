@@ -1,3 +1,4 @@
+using GymManagement.Entities;
 using GymManagement.Repositories.Interfaces;
 using GymManagement.Services.Interfaces;
 using GymManagement.ViewModels.Members;
@@ -57,6 +58,24 @@ namespace GymManagement.Services.Classes
             }
 
             return memberViewModel;
+        }
+
+        public async Task<bool> CreateMemberAsync(CreateMemberViewModel createMember, CancellationToken ct = default)
+        {
+            if (await _memberRepository.AnyAsync(m => m.Email == createMember.Email, ct)) return false;
+            if (await _memberRepository.AnyAsync(m => m.Phone == createMember.Phone, ct)) return false;
+
+            var member = new Member()
+            {
+                Name = createMember.Name,
+                Email = createMember.Email,
+                Phone = createMember.Phone,
+                DateOfBirth = createMember.DateOfBirth,
+                Gender = createMember.Gender,
+                Address = new Address() { BuildingNumber = createMember.BuildingNumber, Street = createMember.Street, City = createMember.City }
+            };
+
+            return await _memberRepository.AddAsync(member, ct) > 0;
         }
     }
 }
