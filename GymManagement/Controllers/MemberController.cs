@@ -1,4 +1,5 @@
 using GymManagement.Services.Interfaces;
+using GymManagement.ViewModels.Members;
 using Microsoft.AspNetCore.Mvc;
 
 namespace GymManagement.Controllers
@@ -31,6 +32,12 @@ namespace GymManagement.Controllers
             }
 
             return View(result);
+        }
+
+        [HttpGet]
+        public IActionResult Create()
+        {
+            return View();
         }
     }
 }

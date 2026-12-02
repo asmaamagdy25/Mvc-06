@@ -1,3 +1,5 @@
+using GymManagement.Entities.Enums;
+
 namespace GymManagement.Entities
 {
     public class Member : BaseEntity

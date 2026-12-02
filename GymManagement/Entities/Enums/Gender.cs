@@ -1,4 +1,4 @@
-namespace GymManagement.Entities
+namespace GymManagement.Entities.Enums
 {
     public enum Gender
     {
