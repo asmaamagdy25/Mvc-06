@@ -18,5 +18,14 @@ namespace GymManagement.Repositories.Classes
         {
             return await _dbContext.Members.AsNoTracking().ToListAsync(ct);
         }
+
+        public async Task<Member?> GetByIdAsync(int id, CancellationToken ct = default)
+        {
+            return await _dbContext.Members
+                .AsNoTracking()
+                .Include(m => m.Memberships)
+                .ThenInclude(ms => ms.Plan)
+                .FirstOrDefaultAsync(m => m.Id == id, ct);
+        }
     }
 }
