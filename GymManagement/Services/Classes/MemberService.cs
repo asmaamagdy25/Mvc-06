@@ -114,5 +114,16 @@ namespace GymManagement.Services.Classes
 
             return await _memberRepository.UpdateAsync(ct) > 0;
         }
+
+        public async Task<bool> DeleteMemberAsync(int id, CancellationToken ct = default)
+        {
+            var member = await _memberRepository.FirstOrDefaultAsync(M => M.Id == id, true, ct);
+            if (member is null) return false;
+
+            var flag = await _membershipRepository.AnyAsync(M => M.MemberId == id && M.EndDate > DateTime.Now, ct);
+            if (flag) return false;
+
+            return await _memberRepository.DeleteAsync(member, ct) > 0;
+        }
     }
 }

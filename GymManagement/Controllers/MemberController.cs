@@ -100,5 +100,21 @@ namespace GymManagement.Controllers
 
             return View(memberViewModel);
         }
+
+        [ValidateAntiForgeryToken]
+        [HttpPost]
+        [ActionName("Delete")]
+        public async Task<IActionResult> DeleteConfirmed(int id, CancellationToken ct = default)
+        {
+            var result = await _memberService.DeleteMemberAsync(id, ct);
+            if (!result)
+            {
+                TempData["ErrorMessage"] = "Failed to delete member. Cancel the membership first.";
+                return RedirectToAction("Index");
+            }
+
+            TempData["SuccessMessage"] = "Member deleted successfully.";
+            return RedirectToAction("Index");
+        }
     }
 }
