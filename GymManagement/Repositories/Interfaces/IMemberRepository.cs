@@ -9,5 +9,6 @@ namespace GymManagement.Repositories.Interfaces
         Task<Member?> GetByIdAsync(int id, CancellationToken ct = default);
         Task<int> AddAsync(Member entity, CancellationToken ct = default);
         Task<bool> AnyAsync(Expression<Func<Member, bool>> predicate, CancellationToken ct = default);
+        Task<Member?> FirstOrDefaultAsync(Expression<Func<Member, bool>> predicate, bool tracking = false, CancellationToken ct = default);
     }
 }

@@ -8,10 +8,30 @@ namespace GymManagement.Services.Classes
     public class MemberService : IMemberService
     {
         private readonly IMemberRepository _memberRepository;
+        private readonly IMembershipRepository _membershipRepository;
 
-        public MemberService(IMemberRepository memberRepository)
+        public MemberService(IMemberRepository memberRepository, IMembershipRepository membershipRepository)
         {
             _memberRepository = memberRepository;
+            _membershipRepository = membershipRepository;
+        }
+
+        public async Task<UpdateMemberViewModel?> GetMemberToUpdateAsync(int id, CancellationToken ct = default)
+        {
+            var member = await _memberRepository.FirstOrDefaultAsync(M => M.Id == id, ct: ct);
+            if (member is null) return null;
+
+            var memberViewModel = new UpdateMemberViewModel
+            {
+                Name = member.Name,
+                Email = member.Email,
+                Phone = member.Phone,
+                BuildingNumber = member.Address.BuildingNumber.ToString(),
+                Street = member.Address.Street,
+                City = member.Address.City
+            };
+
+            return memberViewModel;
         }
 
         public async Task<IEnumerable<MemberViewModel>> GetAllMembersAsync(CancellationToken ct = default)
