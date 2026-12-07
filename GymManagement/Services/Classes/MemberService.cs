@@ -97,5 +97,22 @@ namespace GymManagement.Services.Classes
 
             return await _memberRepository.AddAsync(member, ct) > 0;
         }
+
+        public async Task<bool> UpdateMemberAsync(int id, UpdateMemberViewModel updateMember, CancellationToken ct = default)
+        {
+            var member = await _memberRepository.FirstOrDefaultAsync(M => M.Id == id, true, ct);
+            if (member is null) return false;
+
+            if (await _memberRepository.AnyAsync(M => M.Email == updateMember.Email && M.Id != id, ct)) return false;
+            if (await _memberRepository.AnyAsync(M => M.Phone == updateMember.Phone && M.Id != id, ct)) return false;
+
+            member.Email = updateMember.Email;
+            member.Phone = updateMember.Phone;
+            member.Address.BuildingNumber = int.Parse(updateMember.BuildingNumber);
+            member.Address.Street = updateMember.Street;
+            member.Address.City = updateMember.City;
+
+            return await _memberRepository.UpdateAsync(ct) > 0;
+        }
     }
 }
