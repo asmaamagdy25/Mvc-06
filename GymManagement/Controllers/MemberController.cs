@@ -87,5 +87,18 @@ namespace GymManagement.Controllers
             TempData["SuccessMessage"] = "Member updated successfully.";
             return RedirectToAction("Details", new { id = id });
         }
+
+        [HttpGet]
+        public async Task<IActionResult> Delete(int id, CancellationToken ct = default)
+        {
+            var memberViewModel = await _memberService.GetMemberDetailsAsync(id, ct);
+            if (memberViewModel is null)
+            {
+                TempData["ErrorMessage"] = "Member Not Found";
+                return RedirectToAction("Index");
+            }
+
+            return View(memberViewModel);
+        }
     }
 }
