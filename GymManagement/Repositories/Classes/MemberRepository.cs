@@ -6,36 +6,25 @@ using System.Linq.Expressions;
 
 namespace GymManagement.Repositories.Classes
 {
-    public class MemberRepository : IMemberRepository
+    public class MemberRepository : GenericRepository<Member>, IMemberRepository
     {
         private readonly GymDbContext _dbContext;
 
-        public MemberRepository(GymDbContext dbContext)
+        public MemberRepository(GymDbContext dbContext) : base(dbContext)
         {
             _dbContext = dbContext;
         }
 
-        public async Task<IEnumerable<Member>> GetAllAsync(CancellationToken ct = default)
-        {
-            return await _dbContext.Members.AsNoTracking().ToListAsync(ct);
-        }
-
-        public async Task<Member?> GetByIdAsync(int id, CancellationToken ct = default)
+        public new async Task<Member?> GetByIdAsync(int id, CancellationToken ct = default)
         {
             return await _dbContext.Members
                 .AsNoTracking()
-                .Include(m => m.Memberships)
-                .ThenInclude(ms => ms.Plan)
-                .FirstOrDefaultAsync(m => m.Id == id, ct);
+                .Include(M => M.Memberships)
+                .ThenInclude(M => M.Plan)
+                .FirstOrDefaultAsync(M => M.Id == id, ct);
         }
 
-        public async Task<int> AddAsync(Member entity, CancellationToken ct = default)
-        {
-            _dbContext.Members.Add(entity);
-            return await SaveAsync(ct);
-        }
-
-        public async Task<bool> AnyAsync(Expression<Func<Member, bool>> predicate, CancellationToken ct = default)
+        public new async Task<bool> AnyAsync(Expression<Func<Member, bool>> predicate, CancellationToken ct = default)
         {
             return await _dbContext.Members.AnyAsync(predicate, ct);
         }
@@ -46,30 +35,6 @@ namespace GymManagement.Repositories.Classes
                 return await _dbContext.Members.AsNoTracking().FirstOrDefaultAsync(predicate, ct);
 
             return await _dbContext.Members.FirstOrDefaultAsync(predicate, ct);
-        }
-
-        public async Task<int> UpdateAsync(CancellationToken ct = default)
-        {
-            return await SaveAsync(ct);
-        }
-
-        public Task<int> DeleteAsync(Member member, CancellationToken ct = default)
-        {
-            _dbContext.Members.Remove(member);
-            return SaveAsync(ct);
-        }
-
-        private async Task<int> SaveAsync(CancellationToken ct = default)
-        {
-            try
-            {
-                return await _dbContext.SaveChangesAsync(ct);
-            }
-            catch (DbUpdateException ex)
-            {
-                Console.WriteLine(ex);
-                return 0;
-            }
         }
     }
 }
