@@ -1,3 +1,4 @@
+using AutoMapper;
 using GymManagement.Entities;
 using GymManagement.Repositories.Interfaces;
 using GymManagement.Services.Interfaces;
@@ -9,43 +10,23 @@ namespace GymManagement.Services.Classes
     {
         private readonly IMemberRepository _memberRepository;
         private readonly IMembershipRepository _membershipRepository;
+        private readonly IMapper _mapper;
 
-        public MemberService(IMemberRepository memberRepository, IMembershipRepository membershipRepository)
+        public MemberService(
+            IMemberRepository memberRepository,
+            IMembershipRepository membershipRepository,
+            IMapper mapper
+            )
         {
             _memberRepository = memberRepository;
             _membershipRepository = membershipRepository;
-        }
-
-        public async Task<UpdateMemberViewModel?> GetMemberToUpdateAsync(int id, CancellationToken ct = default)
-        {
-            var member = await _memberRepository.FirstOrDefaultAsync(M => M.Id == id, ct: ct);
-            if (member is null) return null;
-
-            var memberViewModel = new UpdateMemberViewModel
-            {
-                Name = member.Name,
-                Email = member.Email,
-                Phone = member.Phone,
-                BuildingNumber = member.Address.BuildingNumber.ToString(),
-                Street = member.Address.Street,
-                City = member.Address.City
-            };
-
-            return memberViewModel;
+            _mapper = mapper;
         }
 
         public async Task<IEnumerable<MemberViewModel>> GetAllMembersAsync(CancellationToken ct = default)
         {
             var members = await _memberRepository.GetAllAsync(ct);
-            var memberViewModels = members.Select(m => new MemberViewModel()
-            {
-                Id = m.Id,
-                Name = m.Name,
-                Email = m.Email,
-                Phone = m.Phone,
-                Gender = m.Gender.ToString()
-            });
-            return memberViewModels;
+            return _mapper.Map<IEnumerable<MemberViewModel>>(members);
         }
 
         public async Task<MemberDetailsViewModel?> GetMemberDetailsAsync(int id, CancellationToken ct = default)
@@ -53,47 +34,23 @@ namespace GymManagement.Services.Classes
             var member = await _memberRepository.GetByIdAsync(id, ct);
             if (member is null) return null;
 
-            var memberViewModel = new MemberDetailsViewModel()
-            {
-                Id = member.Id,
-                Name = member.Name,
-                Email = member.Email,
-                Phone = member.Phone,
-                Gender = member.Gender.ToString(),
-                DateOfBirth = member.DateOfBirth.ToString(),
-                Address = $"{member.Address.BuildingNumber} - {member.Address.Street} - {member.Address.City}"
-            };
+            return _mapper.Map<MemberDetailsViewModel>(member);
+        }
 
-            var membership = member.Memberships
-                .Where(ms => ms.EndDate > DateTime.Now)
-                .OrderBy(ms => ms.StartDate)
-                .FirstOrDefault();
+        public async Task<UpdateMemberViewModel?> GetMemberToUpdateAsync(int id, CancellationToken ct = default)
+        {
+            var member = await _memberRepository.FirstOrDefaultAsync(M => M.Id == id, ct: ct);
+            if (member is null) return null;
 
-            if (membership is not null)
-            {
-                memberViewModel.PlanName = membership.Plan.Name;
-                memberViewModel.MembershipStatus = membership.StartDate > DateTime.Now ? "Upcoming" : "Active";
-                memberViewModel.MembershipStartDate = membership.StartDate.ToString("dd MMM yyyy");
-                memberViewModel.MembershipEndDate = membership.EndDate.ToString("dd MMM yyyy");
-            }
-
-            return memberViewModel;
+            return _mapper.Map<UpdateMemberViewModel>(member);
         }
 
         public async Task<bool> CreateMemberAsync(CreateMemberViewModel createMember, CancellationToken ct = default)
         {
-            if (await _memberRepository.AnyAsync(m => m.Email == createMember.Email, ct)) return false;
-            if (await _memberRepository.AnyAsync(m => m.Phone == createMember.Phone, ct)) return false;
+            if (await _memberRepository.AnyAsync(M => M.Email == createMember.Email, ct)) return false;
+            if (await _memberRepository.AnyAsync(M => M.Phone == createMember.Phone, ct)) return false;
 
-            var member = new Member()
-            {
-                Name = createMember.Name,
-                Email = createMember.Email,
-                Phone = createMember.Phone,
-                DateOfBirth = createMember.DateOfBirth,
-                Gender = createMember.Gender,
-                Address = new Address() { BuildingNumber = createMember.BuildingNumber, Street = createMember.Street, City = createMember.City }
-            };
+            var member = _mapper.Map<Member>(createMember);
 
             return await _memberRepository.AddAsync(member, ct) > 0;
         }
@@ -106,11 +63,7 @@ namespace GymManagement.Services.Classes
             if (await _memberRepository.AnyAsync(M => M.Email == updateMember.Email && M.Id != id, ct)) return false;
             if (await _memberRepository.AnyAsync(M => M.Phone == updateMember.Phone && M.Id != id, ct)) return false;
 
-            member.Email = updateMember.Email;
-            member.Phone = updateMember.Phone;
-            member.Address.BuildingNumber = int.Parse(updateMember.BuildingNumber);
-            member.Address.Street = updateMember.Street;
-            member.Address.City = updateMember.City;
+            _mapper.Map(updateMember, member);
 
             return await _memberRepository.UpdateAsync(ct) > 0;
         }

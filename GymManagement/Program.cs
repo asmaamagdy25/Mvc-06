@@ -1,4 +1,5 @@
 using GymManagement.Contexts;
+using GymManagement.Profiles;
 using GymManagement.Repositories.Classes;
 using GymManagement.Repositories.Interfaces;
 using GymManagement.Services.Classes;
@@ -20,6 +21,8 @@ namespace GymManagement
             builder.Services.AddScoped<IMemberRepository, MemberRepository>();
             builder.Services.AddScoped<IPlanService, PlanService>();
             builder.Services.AddScoped<IMemberService, MemberService>();
+
+            builder.Services.AddAutoMapper(option => option.AddProfile(new MappingProfile()));
             builder.Services.AddDbContext<GymDbContext>(option =>
             {
                 option.UseSqlServer(builder.Configuration.GetConnectionString("DefaultConnection"));

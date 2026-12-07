@@ -1,0 +1,46 @@
+using AutoMapper;
+using GymManagement.Entities;
+using GymManagement.ViewModels.Members;
+
+namespace GymManagement.Profiles
+{
+    public class MappingProfile : Profile
+    {
+        public MappingProfile()
+        {
+            CreateMap<Member, MemberViewModel>();
+
+            CreateMap<Member, MemberDetailsViewModel>()
+                .ForMember(D => D.Gender, opt => opt.MapFrom(S => S.Gender.ToString()))
+                .ForMember(D => D.Address, opt => opt.MapFrom(S => $"{S.Address.BuildingNumber} - {S.Address.Street} - {S.Address.City}"))
+                .ForMember(D => D.DateOfBirth, opt => opt.MapFrom(S => S.DateOfBirth.ToString()))
+                .ForMember(D => D.PlanName, opt => opt.MapFrom(S => S.Memberships.Any() ? S.Memberships.OrderBy(M => M.StartDate).First().Plan.Name : null))
+                .ForMember(D => D.MembershipStatus, opt => opt.MapFrom(S => S.Memberships.Any() ? (S.Memberships.OrderBy(M => M.StartDate).First().StartDate > DateTime.Now ? "Upcoming" : "Active") : null))
+                .ForMember(D => D.MembershipStartDate, opt => opt.MapFrom(S => S.Memberships.Any() ? S.Memberships.OrderBy(M => M.StartDate).First().StartDate.ToString("dd MMM yyyy") : null))
+                .ForMember(D => D.MembershipEndDate, opt => opt.MapFrom(S => S.Memberships.Any() ? S.Memberships.OrderBy(M => M.StartDate).First().EndDate.ToString("dd MMM yyyy") : null));
+
+            CreateMap<Member, UpdateMemberViewModel>()
+                .ForMember(D => D.BuildingNumber, opt => opt.MapFrom(S => S.Address.BuildingNumber))
+                .ForMember(D => D.Street, opt => opt.MapFrom(S => S.Address.Street))
+                .ForMember(D => D.City, opt => opt.MapFrom(S => S.Address.City));
+
+            CreateMap<CreateMemberViewModel, Member>()
+                .ForMember(D => D.Address, opt => opt.MapFrom(S => new Address
+                {
+                    BuildingNumber = S.BuildingNumber,
+                    Street = S.Street,
+                    City = S.City
+                }));
+
+            CreateMap<UpdateMemberViewModel, Member>()
+                .ForMember(D => D.Name, opt => opt.Ignore())
+                .ForMember(D => D.Address, opt => opt.Ignore())
+                .AfterMap((src, dest) =>
+                {
+                    dest.Address.BuildingNumber = int.TryParse(src.BuildingNumber, out var buildingNumber) ? buildingNumber : 0;
+                    dest.Address.Street = src.Street;
+                    dest.Address.City = src.City;
+                });
+        }
+    }
+}
