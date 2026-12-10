@@ -58,5 +58,26 @@ namespace GymManagement.Services.Classes
         }
 
         private string GetFolderPath(string folder) => Path.Combine(_environment.ContentRootPath, folder);
+
+        public bool Delete(string fileName, string folder)
+        {
+            if (string.IsNullOrWhiteSpace(fileName) || string.IsNullOrWhiteSpace(folder)) return false;
+
+            var safeName = Path.GetFileName(fileName);
+            var filePath = Path.Combine(GetFolderPath(folder), safeName);
+
+            try
+            {
+                if (!File.Exists(filePath)) return false;
+
+                File.Delete(filePath);
+                return true;
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Delete failed for {FileName}", safeName);
+                return false;
+            }
+        }
     }
 }

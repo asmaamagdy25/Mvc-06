@@ -61,7 +61,15 @@ namespace GymManagement.Services.Classes
             var member = _mapper.Map<Member>(createMember);
             member.Photo = photoName;
 
-            return await _memberRepository.AddAsync(member, ct) > 0;
+            var result = await _memberRepository.AddAsync(member, ct);
+
+            if (result == 0)
+            {
+                _attachmentService.Delete(photoName, MembersFolder);
+                return false;
+            }
+
+            return true;
         }
 
         public async Task<bool> UpdateMemberAsync(int id, UpdateMemberViewModel updateMember, CancellationToken ct = default)
@@ -85,7 +93,13 @@ namespace GymManagement.Services.Classes
             var flag = await _membershipRepository.AnyAsync(M => M.MemberId == id && M.EndDate > DateTime.Now, ct);
             if (flag) return false;
 
-            return await _memberRepository.DeleteAsync(member, ct) > 0;
+            var photoName = member.Photo;
+            var deleted = await _memberRepository.DeleteAsync(member, ct) > 0;
+
+            if (deleted && !string.IsNullOrWhiteSpace(photoName))
+                _attachmentService.Delete(photoName, MembersFolder);
+
+            return deleted;
         }
     }
 }
