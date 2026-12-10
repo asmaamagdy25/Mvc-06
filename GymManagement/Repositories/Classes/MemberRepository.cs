@@ -37,11 +37,11 @@ namespace GymManagement.Repositories.Classes
             return await _dbContext.Members.FirstOrDefaultAsync(predicate, ct);
         }
 
-        public Task<string?> GetPhotoNameAsync(int id, CancellationToken ct = default)
+        public Task<string?> GetPhotoAsync(int memberId, CancellationToken ct = default)
         {
             return _dbContext.Members
                 .AsNoTracking()
-                .Where(M => M.Id == id)
+                .Where(M => M.Id == memberId)
                 .Select(M => M.Photo)
                 .FirstOrDefaultAsync(ct);
         }

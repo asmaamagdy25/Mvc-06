@@ -98,7 +98,9 @@ namespace GymManagement.Services.Classes
             return result;
         }
 
-        public Task<string?> GetMemberPhotoNameAsync(int id, CancellationToken ct = default)
-            => _memberRepository.GetPhotoNameAsync(id, ct);
+        public async Task<string?> GetMemberPhotoAsync(int memberId, CancellationToken ct = default)
+        {
+            return await _memberRepository.GetPhotoAsync(memberId, ct);
+        }
     }
 }

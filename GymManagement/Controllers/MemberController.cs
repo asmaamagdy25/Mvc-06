@@ -20,10 +20,10 @@ namespace GymManagement.Controllers
         [HttpGet]
         public async Task<IActionResult> Picture(int id, CancellationToken ct = default)
         {
-            var photoName = await _memberService.GetMemberPhotoNameAsync(id, ct);
-            if (string.IsNullOrWhiteSpace(photoName)) return NotFound();
+            var photo = await _memberService.GetMemberPhotoAsync(id, ct);
+            if (string.IsNullOrEmpty(photo)) return NotFound();
 
-            var file = _attachmentService.GetFile(photoName, MembersFolder);
+            var file = _attachmentService.GetFile(photo, MembersFolder);
             if (file is null) return NotFound();
 
             return File(file.Value.Stream, file.Value.ContentType);

@@ -46,17 +46,24 @@ namespace GymManagement.Services.Classes
             return true;
         }
 
-        public (Stream Stream, string ContentType)? GetFile(string fileName, string folder)
+        public (Stream Stream, string ContentType)? GetFile(string fileName, string folderName)
         {
-            if (string.IsNullOrWhiteSpace(fileName) || string.IsNullOrWhiteSpace(folder)) return null;
+            if (string.IsNullOrEmpty(fileName) || string.IsNullOrEmpty(folderName)) return null;
 
-            var safeName = Path.GetFileName(fileName);
-            var filePath = Path.Combine(GetFolderPath(folder), safeName);
+            var fullPath = Path.Combine(GetFolderPath(folderName), Path.GetFileName(fileName));
 
-            if (!File.Exists(filePath)) return null;
+            if (!File.Exists(fullPath)) return null;
 
-            var stream = new FileStream(filePath, FileMode.Open, FileAccess.Read, FileShare.Read);
-            return (stream, GetContentType(Path.GetExtension(safeName)));
+            var contentType = Path.GetExtension(fullPath).ToLowerInvariant() switch
+            {
+                ".jpg" or ".jpeg" => "image/jpeg",
+                ".png" => "image/png",
+                _ => "application/octet-stream"
+            };
+
+            var stream = new FileStream(fullPath, FileMode.Open, FileAccess.Read, FileShare.Read);
+
+            return (stream, contentType);
         }
 
         private string GetFolderPath(string folderName)
