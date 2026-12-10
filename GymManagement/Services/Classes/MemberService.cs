@@ -8,7 +8,7 @@ namespace GymManagement.Services.Classes
 {
     public class MemberService : IMemberService
     {
-        private const string MembersFolder = "members";
+        private const string MembersFolder = "MembersPictures";
 
         private readonly IMemberRepository _memberRepository;
         private readonly IMembershipRepository _membershipRepository;
@@ -52,24 +52,17 @@ namespace GymManagement.Services.Classes
 
         public async Task<bool> CreateMemberAsync(CreateMemberViewModel createMember, CancellationToken ct = default)
         {
-            if (await _memberRepository.AnyAsync(M => M.Email == createMember.Email, ct)) return false;
-            if (await _memberRepository.AnyAsync(M => M.Phone == createMember.Phone, ct)) return false;
+            if (await _memberRepository.AnyAsync(M => M.Email == createMember.Email, ct) || await _memberRepository.AnyAsync(M => M.Phone == createMember.Phone, ct)) return false;
 
-            var photoName = await _attachmentService.UploadAsync(createMember.PhotoFile.OpenReadStream(), createMember.PhotoFile.FileName, MembersFolder, ct);
+            using var stream = createMember.PhotoFile.OpenReadStream();
+
+            var photoName = await _attachmentService.UploadAsync(stream, createMember.PhotoFile.FileName, MembersFolder, ct);
             if (photoName is null) return false;
 
             var member = _mapper.Map<Member>(createMember);
             member.Photo = photoName;
 
-            var result = await _memberRepository.AddAsync(member, ct);
-
-            if (result == 0)
-            {
-                _attachmentService.Delete(photoName, MembersFolder);
-                return false;
-            }
-
-            return true;
+            return await _memberRepository.AddAsync(member, ct) > 0;
         }
 
         public async Task<bool> UpdateMemberAsync(int id, UpdateMemberViewModel updateMember, CancellationToken ct = default)

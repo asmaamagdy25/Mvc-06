@@ -6,7 +6,7 @@ namespace GymManagement.Controllers
 {
     public class MemberController : Controller
     {
-        private const string MembersFolder = "members";
+        private const string MembersFolder = "MembersPictures";
 
         private readonly IMemberService _memberService;
         private readonly IAttachmentService _attachmentService;

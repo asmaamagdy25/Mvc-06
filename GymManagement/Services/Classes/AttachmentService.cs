@@ -7,57 +7,32 @@ namespace GymManagement.Services.Classes
         private const long MaxFileSize = 5 * 1024 * 1024;
         private static readonly string[] AllowedExtensions = [".jpg", ".jpeg", ".png"];
 
-        private readonly IWebHostEnvironment _environment;
-        private readonly ILogger<AttachmentService> _logger;
+        private readonly IWebHostEnvironment _env;
 
-        public AttachmentService(IWebHostEnvironment environment, ILogger<AttachmentService> logger)
+        public AttachmentService(IWebHostEnvironment env)
         {
-            _environment = environment;
-            _logger = logger;
+            _env = env;
         }
 
-        public async Task<string?> UploadAsync(Stream stream, string fileName, string folder, CancellationToken ct = default)
+        public async Task<string?> UploadAsync(Stream fileStream, string fileName, string folderName, CancellationToken ct = default)
         {
-            if (stream is null || !stream.CanRead || stream.Length == 0)
-            {
-                _logger.LogWarning("Upload rejected: empty file {FileName}", fileName);
-                return null;
-            }
+            if (fileStream is null || !fileStream.CanRead) return null;
+            if (fileStream.Length == 0) return null;
+            if (fileStream.Length > MaxFileSize) return null;
 
-            if (stream.Length > MaxFileSize)
-            {
-                _logger.LogWarning("Upload rejected: {FileName} is bigger than 5 MB", fileName);
-                return null;
-            }
+            var extension = Path.GetExtension(fileName);
+            if (string.IsNullOrEmpty(extension) || !AllowedExtensions.Contains(extension)) return null;
 
-            var extension = Path.GetExtension(fileName).ToLowerInvariant();
+            var uploadsFolderPath = GetFolderPath(folderName);
 
-            if (!AllowedExtensions.Contains(extension))
-            {
-                _logger.LogWarning("Upload rejected: {Extension} is not an allowed extension", extension);
-                return null;
-            }
+            var storedFileName = $"{Guid.NewGuid()}{extension}";
+            var fileFullPath = Path.Combine(uploadsFolderPath, storedFileName);
 
-            var folderPath = GetFolderPath(folder);
-            Directory.CreateDirectory(folderPath);
+            using var fs = new FileStream(fileFullPath, FileMode.CreateNew, FileAccess.Write, FileShare.None);
+            await fileStream.CopyToAsync(fs, ct);
 
-            var newFileName = $"{Guid.NewGuid():N}{extension}";
-            var filePath = Path.Combine(folderPath, newFileName);
-
-            try
-            {
-                using var fileStream = new FileStream(filePath, FileMode.CreateNew);
-                await stream.CopyToAsync(fileStream, ct);
-                return newFileName;
-            }
-            catch (Exception ex)
-            {
-                _logger.LogError(ex, "Upload failed for {FileName}", fileName);
-                return null;
-            }
+            return storedFileName;
         }
-
-        private string GetFolderPath(string folder) => Path.Combine(_environment.ContentRootPath, folder);
 
         public bool Delete(string fileName, string folder)
         {
@@ -66,18 +41,10 @@ namespace GymManagement.Services.Classes
             var safeName = Path.GetFileName(fileName);
             var filePath = Path.Combine(GetFolderPath(folder), safeName);
 
-            try
-            {
-                if (!File.Exists(filePath)) return false;
+            if (!File.Exists(filePath)) return false;
 
-                File.Delete(filePath);
-                return true;
-            }
-            catch (Exception ex)
-            {
-                _logger.LogError(ex, "Delete failed for {FileName}", safeName);
-                return false;
-            }
+            File.Delete(filePath);
+            return true;
         }
 
         public (Stream Stream, string ContentType)? GetFile(string fileName, string folder)
@@ -89,16 +56,16 @@ namespace GymManagement.Services.Classes
 
             if (!File.Exists(filePath)) return null;
 
-            try
-            {
-                var stream = new FileStream(filePath, FileMode.Open, FileAccess.Read, FileShare.Read);
-                return (stream, GetContentType(Path.GetExtension(safeName).ToLowerInvariant()));
-            }
-            catch (Exception ex)
-            {
-                _logger.LogError(ex, "Reading {FileName} failed", safeName);
-                return null;
-            }
+            var stream = new FileStream(filePath, FileMode.Open, FileAccess.Read, FileShare.Read);
+            return (stream, GetContentType(Path.GetExtension(safeName)));
+        }
+
+        private string GetFolderPath(string folderName)
+        {
+            var folderPath = Path.Combine(_env.ContentRootPath, folderName);
+            Directory.CreateDirectory(folderPath);
+
+            return folderPath;
         }
 
         private static string GetContentType(string extension) => extension switch
