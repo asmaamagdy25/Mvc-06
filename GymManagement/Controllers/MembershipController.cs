@@ -62,9 +62,9 @@ namespace GymManagement.Controllers
 
         [ValidateAntiForgeryToken]
         [HttpPost]
-        public async Task<IActionResult> Cancel(int memberId, CancellationToken ct = default)
+        public async Task<IActionResult> Cancel(int id, CancellationToken ct = default)
         {
-            var result = await _membershipService.CancelMembershipAsync(memberId, ct);
+            var result = await _membershipService.CancelMembershipAsync(id, ct);
 
             if (result)
                 TempData["SuccessMessage"] = "Membership Cancelled";

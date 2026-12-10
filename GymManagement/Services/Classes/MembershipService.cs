@@ -77,9 +77,9 @@ namespace GymManagement.Services.Classes
             return await _membershipRepository.AddAsync(membership, ct) > 0;
         }
 
-        public async Task<bool> CancelMembershipAsync(int memberId, CancellationToken ct = default)
+        public async Task<bool> CancelMembershipAsync(int id, CancellationToken ct = default)
         {
-            var memberships = await _membershipRepository.GetAllMembershipsWithMemberAndPlanAsync(M => M.MemberId == memberId && M.EndDate > DateTime.Now, ct);
+            var memberships = await _membershipRepository.GetAllMembershipsWithMemberAndPlanAsync(M => M.MemberId == id && M.EndDate > DateTime.Now, ct);
             var membership = memberships.OrderBy(M => M.StartDate).FirstOrDefault();
             if (membership is null) return false;
 
