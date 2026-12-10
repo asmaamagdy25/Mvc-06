@@ -1,0 +1,62 @@
+using GymManagement.Services.Interfaces;
+
+namespace GymManagement.Services.Classes
+{
+    public class AttachmentService : IAttachmentService
+    {
+        private const long MaxFileSize = 5 * 1024 * 1024;
+        private static readonly string[] AllowedExtensions = [".jpg", ".jpeg", ".png"];
+
+        private readonly IWebHostEnvironment _environment;
+        private readonly ILogger<AttachmentService> _logger;
+
+        public AttachmentService(IWebHostEnvironment environment, ILogger<AttachmentService> logger)
+        {
+            _environment = environment;
+            _logger = logger;
+        }
+
+        public async Task<string?> UploadAsync(Stream stream, string fileName, string folder, CancellationToken ct = default)
+        {
+            if (stream is null || !stream.CanRead || stream.Length == 0)
+            {
+                _logger.LogWarning("Upload rejected: empty file {FileName}", fileName);
+                return null;
+            }
+
+            if (stream.Length > MaxFileSize)
+            {
+                _logger.LogWarning("Upload rejected: {FileName} is bigger than 5 MB", fileName);
+                return null;
+            }
+
+            var extension = Path.GetExtension(fileName).ToLowerInvariant();
+
+            if (!AllowedExtensions.Contains(extension))
+            {
+                _logger.LogWarning("Upload rejected: {Extension} is not an allowed extension", extension);
+                return null;
+            }
+
+            var folderPath = GetFolderPath(folder);
+            Directory.CreateDirectory(folderPath);
+
+            var newFileName = $"{Guid.NewGuid():N}{extension}";
+            var filePath = Path.Combine(folderPath, newFileName);
+
+            try
+            {
+                using var fileStream = new FileStream(filePath, FileMode.CreateNew);
+                await stream.CopyToAsync(fileStream, ct);
+                return newFileName;
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Upload failed for {FileName}", fileName);
+                return null;
+            }
+        }
+
+        private string GetFolderPath(string folder) => Path.Combine(_environment.ContentRootPath, folder);
+    }
+}

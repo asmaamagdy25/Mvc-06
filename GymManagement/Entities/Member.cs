@@ -10,6 +10,7 @@ namespace GymManagement.Entities
         public Gender Gender { get; set; }
         public DateOnly DateOfBirth { get; set; }
         public Address Address { get; set; } = default!;
+        public string? Photo { get; set; }
         public ICollection<Membership> Memberships { get; set; } = new List<Membership>();
     }
 }

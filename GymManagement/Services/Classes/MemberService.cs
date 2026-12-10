@@ -8,18 +8,23 @@ namespace GymManagement.Services.Classes
 {
     public class MemberService : IMemberService
     {
+        private const string MembersFolder = "members";
+
         private readonly IMemberRepository _memberRepository;
         private readonly IMembershipRepository _membershipRepository;
+        private readonly IAttachmentService _attachmentService;
         private readonly IMapper _mapper;
 
         public MemberService(
             IMemberRepository memberRepository,
             IMembershipRepository membershipRepository,
+            IAttachmentService attachmentService,
             IMapper mapper
             )
         {
             _memberRepository = memberRepository;
             _membershipRepository = membershipRepository;
+            _attachmentService = attachmentService;
             _mapper = mapper;
         }
 
@@ -50,7 +55,11 @@ namespace GymManagement.Services.Classes
             if (await _memberRepository.AnyAsync(M => M.Email == createMember.Email, ct)) return false;
             if (await _memberRepository.AnyAsync(M => M.Phone == createMember.Phone, ct)) return false;
 
+            var photoName = await _attachmentService.UploadAsync(createMember.PhotoFile.OpenReadStream(), createMember.PhotoFile.FileName, MembersFolder, ct);
+            if (photoName is null) return false;
+
             var member = _mapper.Map<Member>(createMember);
+            member.Photo = photoName;
 
             return await _memberRepository.AddAsync(member, ct) > 0;
         }
