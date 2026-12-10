@@ -34,12 +34,11 @@ namespace GymManagement.Services.Classes
             return storedFileName;
         }
 
-        public bool Delete(string fileName, string folder)
+        public bool Delete(string fileName, string folderName)
         {
-            if (string.IsNullOrWhiteSpace(fileName) || string.IsNullOrWhiteSpace(folder)) return false;
+            if (string.IsNullOrEmpty(fileName) || string.IsNullOrEmpty(folderName)) return false;
 
-            var safeName = Path.GetFileName(fileName);
-            var filePath = Path.Combine(GetFolderPath(folder), safeName);
+            var filePath = Path.Combine(GetFolderPath(folderName), Path.GetFileName(fileName));
 
             if (!File.Exists(filePath)) return false;
 
