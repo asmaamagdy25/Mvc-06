@@ -16,6 +16,15 @@ namespace GymManagement.DataSeeding
 
                 await dbContext.SaveChangesAsync(ct);
             }
+
+            if (!dbContext.Trainers.Any())
+            {
+                var trainers = LoadDataFromJsonFile<Trainer>("trainers.json", seedPath);
+
+                dbContext.Trainers.AddRange(trainers);
+
+                await dbContext.SaveChangesAsync(ct);
+            }
         }
 
         private static IEnumerable<T> LoadDataFromJsonFile<T>(string fileName, string folderPath)
