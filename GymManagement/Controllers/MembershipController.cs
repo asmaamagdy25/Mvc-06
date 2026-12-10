@@ -59,5 +59,19 @@ namespace GymManagement.Controllers
             TempData["SuccessMessage"] = "Membership Created Successfully";
             return RedirectToAction(nameof(Index));
         }
+
+        [ValidateAntiForgeryToken]
+        [HttpPost]
+        public async Task<IActionResult> Cancel(int memberId, CancellationToken ct = default)
+        {
+            var result = await _membershipService.CancelMembershipAsync(memberId, ct);
+
+            if (result)
+                TempData["SuccessMessage"] = "Membership Cancelled";
+            else
+                TempData["ErrorMessage"] = "Failed To Cancel Membership";
+
+            return RedirectToAction(nameof(Index));
+        }
     }
 }

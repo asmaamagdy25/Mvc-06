@@ -27,8 +27,8 @@ namespace GymManagement.Services.Classes
 
         public async Task<IEnumerable<MembershipViewModel>> GetAllMembershipsAsync(CancellationToken ct = default)
         {
-            var memberships = await _membershipRepository.GetAllMembershipsWithMemberAndPlanAsync(M => M.EndDate > DateTime.Now, ct);
-            return _mapper.Map<IEnumerable<MembershipViewModel>>(memberships);
+            var memberships = await _membershipRepository.GetAllMembershipsWithMemberAndPlanAsync(null, ct);
+            return _mapper.Map<IEnumerable<MembershipViewModel>>(memberships.OrderByDescending(M => M.StartDate));
         }
 
         public async Task<IEnumerable<PlanSelectListViewModel>> GetActivePlansAsync(CancellationToken ct = default)
@@ -75,6 +75,18 @@ namespace GymManagement.Services.Classes
             };
 
             return await _membershipRepository.AddAsync(membership, ct) > 0;
+        }
+
+        public async Task<bool> CancelMembershipAsync(int memberId, CancellationToken ct = default)
+        {
+            var memberships = await _membershipRepository.GetAllMembershipsWithMemberAndPlanAsync(M => M.MemberId == memberId && M.EndDate > DateTime.Now, ct);
+            var membership = memberships.OrderBy(M => M.StartDate).FirstOrDefault();
+            if (membership is null) return false;
+
+            membership.EndDate = DateTime.Now;
+            membership.UpdatedAt = DateTime.Now;
+
+            return await _membershipRepository.UpdateAsync(ct) > 0;
         }
     }
 }
