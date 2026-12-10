@@ -43,7 +43,7 @@ namespace GymManagement.Controllers
 
             if (result is null)
             {
-                TempData["ErrorMessage"] = "Member Not Found";
+                TempData["ErrorMessage"] = "Member Not Found !";
                 return RedirectToAction("Index");
             }
 
@@ -80,7 +80,7 @@ namespace GymManagement.Controllers
             var member = await _memberService.GetMemberToUpdateAsync(id, ct);
             if (member is null)
             {
-                TempData["ErrorMessage"] = "Member Not Found";
+                TempData["ErrorMessage"] = "Member Not Found !";
                 return RedirectToAction("Index");
             }
 
@@ -110,7 +110,7 @@ namespace GymManagement.Controllers
             var memberViewModel = await _memberService.GetMemberDetailsAsync(id, ct);
             if (memberViewModel is null)
             {
-                TempData["ErrorMessage"] = "Member Not Found";
+                TempData["ErrorMessage"] = "Member Not Found !";
                 return RedirectToAction("Index");
             }
 
