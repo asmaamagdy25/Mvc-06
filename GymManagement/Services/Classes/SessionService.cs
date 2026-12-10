@@ -105,7 +105,7 @@ namespace GymManagement.Services.Classes
             var session = await _sessionRepository.GetByIdAsync(id, ct);
             if (session is null || GetStatus(session.StartDate, session.EndDate) == "Ongoing") return false;
 
-            return await _sessionRepository.DeleteAsync(session, ct) > 0;
+            return await _sessionRepository.RemoveAsync(session, ct) > 0;
         }
 
         private static SessionViewModel ToViewModel(Session session) => new()

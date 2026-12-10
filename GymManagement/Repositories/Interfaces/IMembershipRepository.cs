@@ -7,5 +7,6 @@ namespace GymManagement.Repositories.Interfaces
     {
         Task<IEnumerable<Membership>> GetAllMembershipsWithMemberAndPlanAsync(Expression<Func<Membership, bool>>? predicate = null, CancellationToken ct = default);
         Task<DateTime?> GetLatestEndDateAsync(int memberId, DateTime now, CancellationToken ct = default);
+        Task<Membership?> FirstOrDefaultAsync(Expression<Func<Membership, bool>> predicate, bool tracking = false, CancellationToken ct = default);
     }
 }

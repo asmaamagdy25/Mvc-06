@@ -28,5 +28,13 @@ namespace GymManagement.Repositories.Classes
                 .Where(M => M.MemberId == memberId && M.EndDate > now)
                 .MaxAsync(M => (DateTime?)M.EndDate, ct);
         }
+
+        public Task<Membership?> FirstOrDefaultAsync(Expression<Func<Membership, bool>> predicate, bool tracking = false, CancellationToken ct = default)
+        {
+            if (!tracking)
+                return _dbContext.Memberships.AsNoTracking().FirstOrDefaultAsync(predicate, ct);
+
+            return _dbContext.Memberships.FirstOrDefaultAsync(predicate, ct);
+        }
     }
 }

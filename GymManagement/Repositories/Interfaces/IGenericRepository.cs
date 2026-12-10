@@ -9,7 +9,7 @@ namespace GymManagement.Repositories.Interfaces
         Task<TEntity?> GetByIdAsync(int id, CancellationToken ct = default);
         Task<int> AddAsync(TEntity entity, CancellationToken ct = default);
         Task<int> UpdateAsync(CancellationToken ct = default);
-        Task<int> DeleteAsync(TEntity entity, CancellationToken ct = default);
+        Task<int> RemoveAsync(TEntity entity, CancellationToken ct = default);
         Task<bool> AnyAsync(Expression<Func<TEntity, bool>> predicate, CancellationToken ct = default);
     }
 }

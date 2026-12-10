@@ -36,7 +36,7 @@ namespace GymManagement.Repositories.Classes
             return await SaveAsync(ct);
         }
 
-        public Task<int> DeleteAsync(TEntity entity, CancellationToken ct = default)
+        public Task<int> RemoveAsync(TEntity entity, CancellationToken ct = default)
         {
             _dbContext.Set<TEntity>().Remove(entity);
             return SaveAsync(ct);

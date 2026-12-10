@@ -90,7 +90,7 @@ namespace GymManagement.Services.Classes
             var flag = await _membershipRepository.AnyAsync(M => M.MemberId == id && M.EndDate > DateTime.Now, ct);
             if (flag) return false;
 
-            var result = await _memberRepository.DeleteAsync(member, ct) > 0;
+            var result = await _memberRepository.RemoveAsync(member, ct) > 0;
 
             if (result && member.Photo is not null)
                 _attachmentService.Delete(member.Photo, MembersFolder);
