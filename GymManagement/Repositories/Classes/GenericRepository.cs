@@ -22,7 +22,7 @@ namespace GymManagement.Repositories.Classes
 
         public async Task<TEntity?> GetByIdAsync(int id, CancellationToken ct = default)
         {
-            return await _dbContext.Set<TEntity>().FindAsync(id, ct);
+            return await _dbContext.Set<TEntity>().FindAsync([id], cancellationToken: ct);
         }
 
         public async Task<int> AddAsync(TEntity entity, CancellationToken ct = default)
