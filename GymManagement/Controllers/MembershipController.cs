@@ -36,5 +36,28 @@ namespace GymManagement.Controllers
             ViewBag.Members = new SelectList(members, nameof(MemberSelectListViewModel.Id), nameof(MemberSelectListViewModel.Name));
             ViewBag.Plans = new SelectList(plans, nameof(PlanSelectListViewModel.Id), nameof(PlanSelectListViewModel.Name));
         }
+
+        [ValidateAntiForgeryToken]
+        [HttpPost]
+        public async Task<IActionResult> Create(CreateMembershipViewModel createMembership, CancellationToken ct = default)
+        {
+            if (!ModelState.IsValid)
+            {
+                await FillListsAsync(ct);
+                return View(createMembership);
+            }
+
+            var result = await _membershipService.CreateMembershipAsync(createMembership, ct);
+
+            if (!result)
+            {
+                ModelState.AddModelError(string.Empty, "This member already has an active or upcoming membership, or the plan is not available.");
+                await FillListsAsync(ct);
+                return View(createMembership);
+            }
+
+            TempData["SuccessMessage"] = "Membership Created Successfully";
+            return RedirectToAction(nameof(Index));
+        }
     }
 }
