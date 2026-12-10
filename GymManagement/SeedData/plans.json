@@ -1,0 +1,5 @@
+[
+  { "Name": "Basic", "Description": "Gym floor access during staffed hours.", "DurationDays": 30, "Price": 500, "IsActive": true },
+  { "Name": "Standard", "Description": "Gym floor access plus two group classes a week.", "DurationDays": 90, "Price": 1300, "IsActive": true },
+  { "Name": "Premium", "Description": "Full access, all group classes and one session with a trainer.", "DurationDays": 180, "Price": 2400, "IsActive": true }
+]
