@@ -17,7 +17,7 @@ namespace GymManagement.Controllers
         [HttpGet]
         public async Task<IActionResult> Index(CancellationToken ct = default)
         {
-            var memberships = await _membershipService.GetAllMembershipsAsync(ct);
+            var memberships = await _membershipService.GetAllMembershipsWithPLanAndMemberAsync(ct);
             return View(memberships);
         }
 
@@ -30,8 +30,8 @@ namespace GymManagement.Controllers
 
         private async Task FillListsAsync(CancellationToken ct)
         {
-            var members = await _membershipService.GetMembersWithoutMembershipAsync(ct);
-            var plans = await _membershipService.GetActivePlansAsync(ct);
+            var members = await _membershipService.GetMembersForDropDownAsync(ct);
+            var plans = await _membershipService.GetPlansForDropDownAsync(ct);
 
             ViewBag.Members = new SelectList(members, nameof(MemberSelectListViewModel.Id), nameof(MemberSelectListViewModel.Name));
             ViewBag.Plans = new SelectList(plans, nameof(PlanSelectListViewModel.Id), nameof(PlanSelectListViewModel.Name));

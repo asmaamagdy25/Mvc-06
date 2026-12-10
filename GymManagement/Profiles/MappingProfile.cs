@@ -43,6 +43,9 @@ namespace GymManagement.Profiles
                     dest.Address.City = src.City;
                 });
 
+            CreateMap<Member, MemberSelectListViewModel>();
+            CreateMap<Plan, PlanSelectListViewModel>();
+
             CreateMap<Membership, MembershipViewModel>()
                 .ForMember(D => D.MemberId, opt => opt.MapFrom(S => S.MemberId))
                 .ForMember(D => D.MemberName, opt => opt.MapFrom(S => S.Member.Name))

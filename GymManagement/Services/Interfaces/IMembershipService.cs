@@ -4,9 +4,9 @@ namespace GymManagement.Services.Interfaces
 {
     public interface IMembershipService
     {
-        Task<IEnumerable<MembershipViewModel>> GetAllMembershipsAsync(CancellationToken ct = default);
-        Task<IEnumerable<PlanSelectListViewModel>> GetActivePlansAsync(CancellationToken ct = default);
-        Task<IEnumerable<MemberSelectListViewModel>> GetMembersWithoutMembershipAsync(CancellationToken ct = default);
+        Task<IEnumerable<MembershipViewModel>> GetAllMembershipsWithPLanAndMemberAsync(CancellationToken ct = default);
+        Task<IEnumerable<PlanSelectListViewModel>> GetPlansForDropDownAsync(CancellationToken ct = default);
+        Task<IEnumerable<MemberSelectListViewModel>> GetMembersForDropDownAsync(CancellationToken ct = default);
 
         Task<bool> CreateMembershipAsync(CreateMembershipViewModel createMembership, CancellationToken ct = default);
 

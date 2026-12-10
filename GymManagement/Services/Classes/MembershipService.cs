@@ -25,31 +25,27 @@ namespace GymManagement.Services.Classes
             _mapper = mapper;
         }
 
-        public async Task<IEnumerable<MembershipViewModel>> GetAllMembershipsAsync(CancellationToken ct = default)
+        public async Task<IEnumerable<MembershipViewModel>> GetAllMembershipsWithPLanAndMemberAsync(CancellationToken ct = default)
         {
             var memberships = await _membershipRepository.GetAllMembershipsWithMemberAndPlanAsync(null, ct);
             return _mapper.Map<IEnumerable<MembershipViewModel>>(memberships.OrderByDescending(M => M.StartDate));
         }
 
-        public async Task<IEnumerable<PlanSelectListViewModel>> GetActivePlansAsync(CancellationToken ct = default)
+        public async Task<IEnumerable<PlanSelectListViewModel>> GetPlansForDropDownAsync(CancellationToken ct = default)
         {
             var plans = await _planRepository.GetAllAsync(ct);
 
-            return plans
-                .Where(P => P.IsActive)
-                .Select(P => new PlanSelectListViewModel { Id = P.Id, Name = P.Name });
+            return _mapper.Map<IEnumerable<PlanSelectListViewModel>>(plans.Where(P => P.IsActive));
         }
 
-        public async Task<IEnumerable<MemberSelectListViewModel>> GetMembersWithoutMembershipAsync(CancellationToken ct = default)
+        public async Task<IEnumerable<MemberSelectListViewModel>> GetMembersForDropDownAsync(CancellationToken ct = default)
         {
             var members = await _memberRepository.GetAllAsync(ct);
             var currentMemberships = await _membershipRepository.GetAllMembershipsWithMemberAndPlanAsync(M => M.EndDate > DateTime.Now, ct);
 
             var busyMembers = currentMemberships.Select(M => M.MemberId).ToHashSet();
 
-            return members
-                .Where(M => !busyMembers.Contains(M.Id))
-                .Select(M => new MemberSelectListViewModel { Id = M.Id, Name = M.Name });
+            return _mapper.Map<IEnumerable<MemberSelectListViewModel>>(members.Where(M => !busyMembers.Contains(M.Id)));
         }
 
         public async Task<bool> CreateMembershipAsync(CreateMembershipViewModel createMembership, CancellationToken ct = default)
