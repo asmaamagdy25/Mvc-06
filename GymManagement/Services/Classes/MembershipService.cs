@@ -50,19 +50,19 @@ namespace GymManagement.Services.Classes
 
         public async Task<bool> CreateMembershipAsync(CreateMembershipViewModel createMembership, CancellationToken ct = default)
         {
-            var plan = await _planRepository.GetPlanByIdAsync(createMembership.PlanId, ct);
+            if (!await _memberRepository.AnyAsync(M => M.Id == createMembership.MemberId, ct)) return false;
+
+            var plan = await _planRepository.GetByIdAsync(createMembership.PlanId, ct);
             if (plan is null || !plan.IsActive) return false;
 
-            var member = await _memberRepository.GetByIdAsync(createMembership.MemberId, ct);
-            if (member is null) return false;
-
-            var hasCurrentMembership = await _membershipRepository.AnyAsync(M => M.MemberId == createMembership.MemberId && M.EndDate > DateTime.Now, ct);
-            if (hasCurrentMembership) return false;
-
             var startDate = createMembership.StartDate ?? DateTime.Now;
-            if (startDate.Date < DateTime.Today) return false;
+            if (startDate.Date < DateTime.Now.Date) return false;
 
-            var membership = new Membership
+            var latestEndDate = await _membershipRepository.GetLatestEndDateAsync(createMembership.MemberId, DateTime.Now, ct);
+            if (latestEndDate.HasValue && startDate < latestEndDate.Value)
+                startDate = latestEndDate.Value;
+
+            var membership = new Membership()
             {
                 MemberId = createMembership.MemberId,
                 PlanId = createMembership.PlanId,

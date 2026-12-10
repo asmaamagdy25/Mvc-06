@@ -21,5 +21,12 @@ namespace GymManagement.Repositories.Classes
                 ? _dbContext.Memberships.Include(M => M.Member).Include(M => M.Plan).ToListAsync(ct)
                 : _dbContext.Memberships.Include(M => M.Member).Include(M => M.Plan).Where(predicate).ToListAsync(ct));
         }
+
+        public async Task<DateTime?> GetLatestEndDateAsync(int memberId, DateTime now, CancellationToken ct = default)
+        {
+            return await _dbContext.Memberships
+                .Where(M => M.MemberId == memberId && M.EndDate > now)
+                .MaxAsync(M => (DateTime?)M.EndDate, ct);
+        }
     }
 }

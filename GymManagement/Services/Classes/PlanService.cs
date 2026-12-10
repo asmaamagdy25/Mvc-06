@@ -32,7 +32,7 @@ namespace GymManagement.Services.Classes
 
         public async Task<UpdatePlanViewModel?> GetPlanToUpdateAsync(int id, CancellationToken ct = default)
         {
-            var plan = await _planRepository.GetPlanByIdAsync(id, ct);
+            var plan = await _planRepository.GetByIdAsync(id, ct);
             if (plan is null || !plan.IsActive) return null;
 
             var hasCurrentMemberships = await _membershipRepository.AnyAsync(m => m.PlanId == id && m.EndDate > DateTime.Now, ct);
@@ -50,7 +50,7 @@ namespace GymManagement.Services.Classes
 
         public async Task<bool> UpdatePlanAsync(int id, UpdatePlanViewModel viewModel, CancellationToken ct = default)
         {
-            var plan = await _planRepository.GetPlanByIdAsync(id, ct);
+            var plan = await _planRepository.GetByIdAsync(id, ct);
             if (plan is null || !plan.IsActive) return false;
 
             var hasCurrentMemberships = await _membershipRepository.AnyAsync(m => m.PlanId == id && m.EndDate > DateTime.Now, ct);
@@ -67,7 +67,7 @@ namespace GymManagement.Services.Classes
 
         public async Task<bool> ToggleActivatonAsync(int id, CancellationToken ct = default)
         {
-            var plan = await _planRepository.GetPlanByIdAsync(id, ct);
+            var plan = await _planRepository.GetByIdAsync(id, ct);
             if (plan is null) return false;
 
             if (plan.IsActive)
