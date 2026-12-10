@@ -15,10 +15,10 @@ namespace GymManagement.Profiles
                 .ForMember(D => D.Gender, opt => opt.MapFrom(S => S.Gender.ToString()))
                 .ForMember(D => D.Address, opt => opt.MapFrom(S => $"{S.Address.BuildingNumber} - {S.Address.Street} - {S.Address.City}"))
                 .ForMember(D => D.DateOfBirth, opt => opt.MapFrom(S => S.DateOfBirth.ToString()))
-                .ForMember(D => D.PlanName, opt => opt.MapFrom(S => S.Memberships.Any() ? S.Memberships.OrderBy(M => M.StartDate).First().Plan.Name : null))
-                .ForMember(D => D.MembershipStatus, opt => opt.MapFrom(S => S.Memberships.Any() ? (S.Memberships.OrderBy(M => M.StartDate).First().StartDate > DateTime.Now ? "Upcoming" : "Active") : null))
-                .ForMember(D => D.MembershipStartDate, opt => opt.MapFrom(S => S.Memberships.Any() ? S.Memberships.OrderBy(M => M.StartDate).First().StartDate.ToString("dd MMM yyyy") : null))
-                .ForMember(D => D.MembershipEndDate, opt => opt.MapFrom(S => S.Memberships.Any() ? S.Memberships.OrderBy(M => M.StartDate).First().EndDate.ToString("dd MMM yyyy") : null));
+                .ForMember(D => D.PlanName, opt => opt.MapFrom(S => S.Memberships.Where(M => M.EndDate > DateTime.Now).OrderBy(M => M.StartDate).Select(M => M.Plan.Name).FirstOrDefault()))
+                .ForMember(D => D.MembershipStatus, opt => opt.MapFrom(S => S.Memberships.Where(M => M.EndDate > DateTime.Now).OrderBy(M => M.StartDate).Select(M => M.StartDate > DateTime.Now ? "Upcoming" : "Active").FirstOrDefault()))
+                .ForMember(D => D.MembershipStartDate, opt => opt.MapFrom(S => S.Memberships.Where(M => M.EndDate > DateTime.Now).OrderBy(M => M.StartDate).Select(M => M.StartDate.ToString("dd MMM yyyy")).FirstOrDefault()))
+                .ForMember(D => D.MembershipEndDate, opt => opt.MapFrom(S => S.Memberships.Where(M => M.EndDate > DateTime.Now).OrderBy(M => M.StartDate).Select(M => M.EndDate.ToString("dd MMM yyyy")).FirstOrDefault()));
 
             CreateMap<Member, UpdateMemberViewModel>()
                 .ForMember(D => D.BuildingNumber, opt => opt.MapFrom(S => S.Address.BuildingNumber))
