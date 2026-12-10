@@ -79,5 +79,33 @@ namespace GymManagement.Services.Classes
                 return false;
             }
         }
+
+        public (Stream Stream, string ContentType)? GetFile(string fileName, string folder)
+        {
+            if (string.IsNullOrWhiteSpace(fileName) || string.IsNullOrWhiteSpace(folder)) return null;
+
+            var safeName = Path.GetFileName(fileName);
+            var filePath = Path.Combine(GetFolderPath(folder), safeName);
+
+            if (!File.Exists(filePath)) return null;
+
+            try
+            {
+                var stream = new FileStream(filePath, FileMode.Open, FileAccess.Read, FileShare.Read);
+                return (stream, GetContentType(Path.GetExtension(safeName).ToLowerInvariant()));
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Reading {FileName} failed", safeName);
+                return null;
+            }
+        }
+
+        private static string GetContentType(string extension) => extension switch
+        {
+            ".jpg" or ".jpeg" => "image/jpeg",
+            ".png" => "image/png",
+            _ => "application/octet-stream"
+        };
     }
 }

@@ -101,5 +101,8 @@ namespace GymManagement.Services.Classes
 
             return deleted;
         }
+
+        public Task<string?> GetMemberPhotoNameAsync(int id, CancellationToken ct = default)
+            => _memberRepository.GetPhotoNameAsync(id, ct);
     }
 }

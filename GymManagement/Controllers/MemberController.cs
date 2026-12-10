@@ -6,11 +6,27 @@ namespace GymManagement.Controllers
 {
     public class MemberController : Controller
     {
-        private readonly IMemberService _memberService;
+        private const string MembersFolder = "members";
 
-        public MemberController(IMemberService memberService)
+        private readonly IMemberService _memberService;
+        private readonly IAttachmentService _attachmentService;
+
+        public MemberController(IMemberService memberService, IAttachmentService attachmentService)
         {
             _memberService = memberService;
+            _attachmentService = attachmentService;
+        }
+
+        [HttpGet]
+        public async Task<IActionResult> Picture(int id, CancellationToken ct = default)
+        {
+            var photoName = await _memberService.GetMemberPhotoNameAsync(id, ct);
+            if (string.IsNullOrWhiteSpace(photoName)) return NotFound();
+
+            var file = _attachmentService.GetFile(photoName, MembersFolder);
+            if (file is null) return NotFound();
+
+            return File(file.Value.Stream, file.Value.ContentType);
         }
 
         [HttpGet]
